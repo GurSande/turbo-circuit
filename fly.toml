@@ -1,0 +1,37 @@
+# Fly.io config: `fly launch --copy-config --no-deploy`, then `fly deploy`.
+# Fly terminates TLS (https:// and wss://) at its edge.
+app = "turbo-circuit"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  CORS_ORIGIN = "https://turbo-circuit.fly.dev,https://*.crazygames.com,https://crazygames.com"
+  TRUST_PROXY = "1"
+  # CG_GAME_ID: set with `fly secrets set CG_GAME_ID=...` (CrazyGames Developer Portal)
+
+# player profiles: `fly volumes create turbo_data --size 1` first
+[mounts]
+  source = "turbo_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"    # races are in memory; don't stop mid-race
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 400
+    hard_limit = 600
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  path = "/health"
+  timeout = "3s"

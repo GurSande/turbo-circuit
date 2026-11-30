@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#06080d" />
+    <meta name="description" content="Turbo Circuit - a premium 3D arcade circuit racer in your browser." />
+    <title>Turbo Circuit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <!-- CrazyGames SDK v3 (loaded before the game code, as the docs require). If it is blocked or
+         unavailable the game runs without platform features: see src/platform.js -->
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffe066" /><stop offset="0.55" stop-color="#ffb21a" /><stop offset="1" stop-color="#ff5a2a" />
+        </linearGradient>
+        <symbol id="emblem" viewBox="0 0 64 64">
+          <path d="M32 3 58 16v18c0 14-11 23-26 27C17 57 6 48 6 34V16z" fill="#0d1322" stroke="url(#lg-gold)" stroke-width="3" />
+          <path d="M18 22h28l-4 7h-8l-7 20h-8l7-20h-11z" fill="url(#lg-gold)" />
+          <path d="M40 34h12l-2 4H38zM37 42h11l-2 4H35z" fill="#2bd6ff" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="app">
+      <div id="viewport"></div>
+
+      <!-- LOADING -->
+      <section id="loading" class="screen show">
+        <div class="logo big">
+          <svg class="emblem"><use href="#emblem" /></svg>
+          <div class="wordmark"><span class="w1">TURBO</span><span class="w2">CIRCUIT</span></div>
+        </div>
+        <div class="loadbar"><div id="load-fill"></div></div>
+        <div id="load-text">Starting engine…</div>
+      </section>
+
+      <!-- MAIN MENU -->
+      <section id="menu" class="screen">
+        <div class="menu-left">
+          <div class="logo">
+            <svg class="emblem"><use href="#emblem" /></svg>
+            <div class="wordmark"><span class="w1">TURBO</span><span class="w2">CIRCUIT</span></div>
+          </div>
+          <nav class="menu-nav">
+            <button class="nav-btn primary" data-action="play"><svg class="nb-icon" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span class="nb-label">PLAY</span><span class="nb-sub">Single race</span></button>
+            <button class="nav-btn" data-action="multiplayer"><svg class="nb-icon" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM13.5 20c.2-2.2-.5-3.9-1.6-5.1 1.2-.6 2.4-.9 3.6-.9 3 0 5 2 5 6z"/></svg><span class="nb-label">MULTIPLAYER</span><span class="nb-badge">ONLINE</span></button>
+            <button class="nav-btn" data-action="garage"><svg class="nb-icon" viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11a2 2 0 0 1 2 2v4h-2a2.5 2.5 0 0 1-5 0h-4a2.5 2.5 0 0 1-5 0H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.1-3.2a.6.6 0 0 0-.6-.4H8.9a.6.6 0 0 0-.6.4z"/></svg><span class="nb-label">GARAGE</span><span class="nb-sub" id="menu-carname">Vortex GT</span></button>
+            <button class="nav-btn" data-action="settings"><svg class="nb-icon" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span class="nb-label">SETTINGS</span></button>
+          </nav>
+          <button class="daily-btn" id="daily-btn" data-action="daily"><svg viewBox="0 0 24 24"><path d="M4 10h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm-1-4h18v4H3zm8 0V21h2V6zm1 0C10 2 6 3 8 6m4 0c2-4 6-3 4 0" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>DAILY REWARD</span><i class="dot-badge"></i></button>
+          <div class="profile-chip" id="profile">
+            <span class="lvl"><small>LVL</small><b id="pf-level">1</b></span>
+            <span class="xpbar"><i id="pf-xp"></i></span>
+            <span class="coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15" stroke="#1a1205" stroke-width="1.6" fill="none"/></svg><b id="pf-coins">0</b></span>
+          </div>
+          <div class="menu-sound">
+            <button class="icon-btn sm mute-btn" data-action="mute" aria-label="Toggle sound">
+              <svg class="on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <input type="range" min="0" max="100" class="slider" data-vol="master" aria-label="Master volume" />
+          </div>
+        </div>
+        <div class="menu-card glass" id="menu-card">
+          <div class="mc-head"><span class="mc-kicker">YOUR CAR</span><span class="mc-num" id="menu-carnum">#7</span></div>
+          <div class="mc-name" id="menu-carname2">Vortex GT</div>
+          <div class="stats" id="menu-stats"></div>
+          <div class="mc-best" id="menu-best"></div>
+        </div>
+      </section>
+
+      <!-- MODE SELECT -->
+      <section id="modes" class="screen dim">
+        <div class="modes-wrap">
+          <div class="panel-head"><button class="back-btn" data-action="back" aria-label="Back">‹</button><h2>CHOOSE A MODE</h2></div>
+          <div class="mode-grid">
+            <button class="mode-card online" data-action="mode" data-value="quick">
+              <span class="mc-tag">ONLINE</span>
+              <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+              <b>QUICK RACE</b><small>Matchmaking with up to 8 racers</small>
+            </button>
+            <button class="mode-card online" data-action="mode" data-value="private">
+              <span class="mc-tag">ONLINE</span>
+              <svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>
+              <b>PRIVATE ROOM</b><small>Race friends with a room code</small>
+            </button>
+            <button class="mode-card" data-action="mode" data-value="practice">
+              <span class="mc-tag">OFFLINE</span>
+              <svg viewBox="0 0 24 24"><path d="M5 3h2v18H5zM8 4h11l-2 4 2 4H8z"/></svg>
+              <b>PRACTICE</b><small>Free laps, splits, no pressure</small>
+            </button>
+            <button class="mode-card" data-action="mode" data-value="timetrial">
+              <span class="mc-tag">OFFLINE</span>
+              <svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zm3 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3v5.4l3.8 2.3 1-1.6-2.8-1.7V9z"/></svg>
+              <b>TIME TRIAL</b><small>Beat your ghost and your records</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RACE SETUP (offline modes) -->
+      <section id="setup" class="screen dim">
+        <div class="panel glass setup-panel">
+          <div class="panel-head"><button class="back-btn" data-action="back" aria-label="Back">‹</button><h2 id="setup-title">TIME TRIAL</h2></div>
+          <p class="hint" id="setup-desc"></p>
+          <div class="track-card">
+            <button class="tc-arrow" data-action="track-prev" aria-label="Previous track">‹</button>
+            <canvas id="setup-map" width="320" height="320"></canvas>
+            <div class="tc-info">
+              <div class="tc-name" id="setup-track-name">Turbo Circuit</div>
+              <div class="tc-meta"><span id="setup-length">1.7 km</span> · <span id="setup-corners">11</span> corners · <span id="setup-time">Day</span></div>
+              <div class="tc-tag" id="setup-track-tag"></div>
+              <div class="tc-best" id="setup-best">No record yet</div>
+              <div class="tc-dots" id="setup-track-dots"></div>
+            </div>
+            <button class="tc-arrow" data-action="track-next" aria-label="Next track">›</button>
+          </div>
+          <div class="field" id="setup-laps-row">
+            <span class="label">Laps</span>
+            <div class="seg" id="laps-seg"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div>
+          </div>
+          <div class="field" id="setup-pw-row">
+            <span class="label">Power-ups</span>
+            <button class="toggle" id="pw-toggle" data-action="pw-toggle" aria-label="Power-ups"><span></span></button>
+          </div>
+          <div class="field">
+            <span class="label">Car</span>
+            <button class="link-btn" data-action="garage"><span id="setup-car">Vortex GT</span> ›</button>
+          </div>
+          <ol class="board" id="setup-board"></ol>
+          <button class="btn primary big" data-action="start" id="setup-start">START</button>
+        </div>
+      </section>
+
+      <!-- GARAGE -->
+      <section id="garage" class="screen pass">
+        <div class="garage-top">
+          <button class="back-btn" data-action="back" aria-label="Back">‹</button>
+          <h2>GARAGE</h2>
+          <div class="g-tabs">
+            <button class="g-tab on" data-gtab="cars">CARS</button>
+            <button class="g-tab" data-gtab="custom">CUSTOMIZE</button>
+          </div>
+          <div class="wallet">
+            <span class="w-lvl">LVL <b id="g-level">1</b></span>
+            <span class="w-coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg><b id="g-coins">0</b></span>
+          </div>
+        </div>
+        <aside class="garage-side glass">
+          <div class="g-pane" id="pane-cars">
+            <div class="chips" id="cat-chips"></div>
+            <ul class="car-list" id="car-list"></ul>
+          </div>
+          <div class="g-pane hidden" id="pane-custom">
+            <div class="chips slots" id="slot-chips"></div>
+            <div class="item-grid" id="item-grid"></div>
+          </div>
+        </aside>
+        <button class="garage-arrow left" data-action="car-prev" aria-label="Previous car">‹</button>
+        <button class="garage-arrow right" data-action="car-next" aria-label="Next car">›</button>
+        <div class="garage-hint" id="garage-hint">Drag to rotate · Scroll or pinch to zoom</div>
+        <div class="garage-offline hidden" id="garage-offline">Offline: showing your last saved garage. Connect to buy and save.</div>
+        <div class="garage-panel glass">
+          <div class="gp-title">
+            <div>
+              <div class="gp-cat" id="garage-cat">STARTER</div>
+              <div class="gp-name" id="garage-name">Pico S</div>
+              <div class="gp-tag" id="garage-tag">Zippy city runabout</div>
+            </div>
+            <div class="gp-num" id="garage-num">#3</div>
+          </div>
+          <div class="stats" id="garage-stats"></div>
+          <div class="gp-row">
+            <div class="gp-note" id="garage-note"></div>
+            <button class="btn primary" id="garage-action" data-action="garage-action">SELECT</button>
+            <button class="btn ad-btn hidden" id="garage-ad" data-action="garage-ad"><svg class="ad-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="#0b0f18"/></svg><span>FREE · WATCH AD</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DAILY REWARD -->
+      <section id="daily" class="screen dim">
+        <div class="panel glass center-panel daily-panel">
+          <h2>DAILY REWARD</h2>
+          <p class="sub">Log in every day to build your streak. Missing a day starts it again.</p>
+          <ol class="daily-track" id="daily-track"></ol>
+          <button class="btn primary big" id="daily-claim" data-action="daily-claim">CLAIM</button>
+          <button class="btn ghost" data-action="back">CLOSE</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" class="screen dim">
+        <div class="panel glass settings-panel">
+          <div class="panel-head"><button class="back-btn" data-action="back" aria-label="Back">‹</button><h2>SETTINGS</h2></div>
+          <div class="settings-body">
+            <div class="field hidden" id="privacy-row">
+              <span class="label">Ads &amp; privacy</span>
+              <button class="btn small" data-action="privacy-options">Privacy choices</button>
+            </div>
+            <div class="cg-account hidden" id="cg-account">
+              <h3>Account</h3>
+              <div class="field">
+                <span class="label" id="cg-status">Playing as a guest</span>
+                <button class="btn small" id="cg-login" data-action="cg-login">Log in with CrazyGames</button>
+              </div>
+              <p class="hint">Logging in keeps your coins, cars and progress across devices.</p>
+            </div>
+            <h3>Graphics</h3>
+            <div class="field">
+              <span class="label">Quality</span>
+              <div class="seg" id="quality-seg"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div>
+            </div>
+            <p class="hint" id="quality-hint"></p>
+            <div class="field">
+              <span class="label">Speed effects</span>
+              <button class="toggle" id="speedfx-toggle" data-action="toggle-speedfx" aria-label="Speed effects"><span></span></button>
+            </div>
+            <h3>Camera</h3>
+            <div class="field">
+              <span class="label">Default view</span>
+              <div class="seg wrap" id="camera-seg"><button data-v="0">Chase</button><button data-v="1">Far</button><button data-v="2">Hood</button><button data-v="3">Top</button></div>
+            </div>
+            <div class="field"><span class="label">Distance</span><input type="range" min="65" max="180" class="slider" id="cam-dist" /></div>
+            <div class="field">
+              <span class="label">Camera shake</span>
+              <button class="toggle" id="shake-toggle" data-action="toggle-shake" aria-label="Camera shake"><span></span></button>
+            </div>
+            <h3>Sound</h3>
+            <div class="field"><span class="label">Master</span><input type="range" min="0" max="100" class="slider" data-vol="master" /></div>
+            <div class="field"><span class="label">Music</span><input type="range" min="0" max="100" class="slider" data-vol="music" /></div>
+            <div class="field"><span class="label">Effects</span><input type="range" min="0" max="100" class="slider" data-vol="sfx" /></div>
+            <div class="field"><span class="label">Engine</span><input type="range" min="0" max="100" class="slider" data-vol="engine" /></div>
+            <div class="field">
+              <span class="label">Mute all</span>
+              <button class="toggle" id="mute-toggle" data-action="mute" aria-label="Mute all"><span></span></button>
+            </div>
+            <h3>Controls</h3>
+            <ul class="keys desktop-only">
+              <li><kbd>W</kbd><kbd>↑</kbd><span>Accelerate</span></li>
+              <li><kbd>S</kbd><kbd>↓</kbd><span>Brake / reverse</span></li>
+              <li><kbd>A</kbd><kbd>D</kbd><span>Steer</span></li>
+              <li><kbd>Space</kbd><span>Handbrake / drift</span></li>
+              <li><kbd>N</kbd><kbd>Shift</kbd><span>Fire nitro (when collected)</span></li>
+              <li><kbd>C</kbd><span>Change camera</span></li>
+              <li><kbd>+</kbd><kbd>−</kbd><span>Camera distance (or mouse wheel)</span></li>
+              <li><kbd>R</kbd><span>Reset to track</span></li>
+              <li><kbd>P</kbd><kbd>Esc</kbd><span>Pause</span></li>
+              <li><kbd>M</kbd><span>Mute</span></li>
+            </ul>
+            <ul class="keys touch-only">
+              <li><span>Left thumb: steer ◀ ▶ (slide between)</span></li>
+              <li><span>Right thumb: GAS, BRAKE (hold to reverse)</span></li>
+              <li><span>DRIFT: handbrake for sharp corners (hold a drift for a boost)</span></li>
+              <li><span>NITRO: fire a collected nitro canister</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- MULTIPLAYER HUB -->
+      <section id="mp" class="screen dim">
+        <div class="panel glass mp-panel">
+          <div class="panel-head">
+            <button class="back-btn" data-action="back" aria-label="Back">‹</button>
+            <h2>MULTIPLAYER</h2>
+            <span class="net-status" id="net-status"><i></i><span>Offline</span></span>
+          </div>
+          <div class="field">
+            <span class="label">Nickname</span>
+            <input id="mp-name" class="text-input" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" />
+          </div>
+          <div class="field">
+            <span class="label">Car</span>
+            <button class="link-btn" data-action="mp-garage"><span id="mp-car">Vortex GT</span> ›</button>
+          </div>
+          <button class="btn primary big" data-action="mp-quick">QUICK MATCH</button>
+          <p class="hint center">Join a public race with up to 8 players</p>
+          <div class="mp-split"><span>or race with friends</span></div>
+          <button class="btn" data-action="mp-create">CREATE PRIVATE ROOM</button>
+          <div class="join-row">
+            <input id="mp-code" class="text-input code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ROOM CODE" />
+            <button class="btn" data-action="mp-join">JOIN</button>
+          </div>
+          <p class="mp-msg" id="mp-msg"></p>
+        </div>
+      </section>
+
+      <!-- LOBBY -->
+      <section id="lobby" class="screen dim">
+        <div class="panel glass lobby-panel">
+          <div class="panel-head">
+            <button class="back-btn" data-action="mp-leave" aria-label="Leave room">‹</button>
+            <h2 id="lobby-title">PUBLIC MATCH</h2>
+            <span class="ping" id="lobby-ping"></span>
+          </div>
+          <div class="lobby-code" id="lobby-code-wrap">
+            <span class="label">Room code</span>
+            <b id="lobby-code">------</b>
+            <button class="btn sm" data-action="mp-copy" id="btn-copy">COPY</button>
+          </div>
+          <div class="lobby-status" id="lobby-status">Searching for players…</div>
+          <ul class="player-list" id="player-list"></ul>
+          <div class="lobby-notice" id="lobby-notice"></div>
+          <div class="lobby-foot">
+            <div class="field">
+              <span class="label">Track</span>
+              <div class="mp-track">
+                <button class="host-only" data-action="mp-track-prev" aria-label="Previous track">‹</button>
+                <b id="mp-track-name">Turbo Circuit</b>
+                <button class="host-only" data-action="mp-track-next" aria-label="Next track">›</button>
+              </div>
+            </div>
+            <div class="field host-only" id="lobby-laps">
+              <span class="label">Laps</span>
+              <div class="seg" id="mp-laps-seg"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div>
+            </div>
+            <div class="field">
+              <span class="label">Power-ups</span>
+              <button class="toggle host-only" id="mp-pw-toggle" data-action="mp-powerups" aria-label="Power-ups"><span></span></button>
+              <span class="pw-state guest-only" id="mp-pw-state">On</span>
+            </div>
+            <div class="lobby-buttons">
+              <button class="btn" id="btn-ready" data-action="mp-ready">READY</button>
+              <button class="btn primary host-only" id="btn-start" data-action="mp-start">START RACE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <div id="net-banner"></div>
+
+      <!-- HUD -->
+      <canvas id="speedfx"></canvas>
+      <div id="hud" class="hidden">
+        <div class="hud-tl">
+          <div class="hud-pos">
+            <span class="k">POS</span>
+            <span class="v"><b id="hud-pos">1</b><small id="hud-cars">/1</small></span>
+          </div>
+          <div class="hud-lap">
+            <span class="k">LAP</span>
+            <span class="v"><b id="hud-lap">1</b><small id="hud-laps">/3</small></span>
+          </div>
+        </div>
+        <div class="hud-tc">
+          <div class="timer" id="hud-time">0:00.000</div>
+          <div class="sub">
+            <span>LAP <b id="hud-laptime">0:00.000</b></span>
+            <span>BEST <b id="hud-best">--:--.---</b></span>
+          </div>
+        </div>
+        <div class="hud-tr">
+          <span class="ping mp-only" id="hud-ping"></span>
+          <button class="icon-btn" data-action="camera" title="Camera (C)" aria-label="Change camera">
+            <svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+          </button>
+          <button class="icon-btn mute-btn" data-action="mute" title="Sound (M)" aria-label="Toggle sound">
+            <svg class="on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" data-action="pause" title="Pause (P)" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+        </div>
+
+        <div class="minimap-wrap"><canvas id="minimap" width="360" height="360"></canvas></div>
+
+        <div class="speedo">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="speedgrad" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#2bd6ff" />
+                <stop offset="0.6" stop-color="#ffd21a" />
+                <stop offset="1" stop-color="#ff3a3a" />
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="94" class="speedo-face" />
+            <circle cx="100" cy="100" r="94" class="speedo-rim" />
+            <circle id="speedo-bg" cx="100" cy="100" r="80" class="arc-bg" transform="rotate(135 100 100)" />
+            <circle id="speedo-arc" cx="100" cy="100" r="80" class="arc" transform="rotate(135 100 100)" />
+            <g id="speedo-ticks"></g>
+            <text x="100" y="110" class="speedo-num" id="speedo-num">0</text>
+            <text x="100" y="128" class="speedo-unit">KM/H</text>
+            <rect x="84" y="146" width="32" height="30" rx="7" class="gear-box" />
+            <text x="100" y="170" class="speedo-gear" id="speedo-gear">N</text>
+          </svg>
+          <div class="rpm" id="rpm"></div>
+        </div>
+
+        <ol id="leaderboard" class="mp-only"></ol>
+        <div id="power" class="hidden">
+          <div class="nitro-slot" id="nitro-slot"><svg viewBox="0 0 24 24"><path d="M9 2h6v3h2v17H7V5h2zm1 6v9h4V8z"/></svg><kbd class="desktop-only">N</kbd></div>
+          <div class="pbars">
+            <div class="pbar"><span>BOOST</span><i id="boost-fill"></i></div>
+            <div class="pbar drift"><span>DRIFT</span><i id="drift-fill"></i></div>
+          </div>
+        </div>
+        <div id="split"></div>
+        <div id="countdown"></div>
+        <div id="toast"></div>
+        <div id="wrongway">WRONG WAY</div>
+        <div id="camname"></div>
+      </div>
+
+      <!-- TOUCH CONTROLS -->
+      <div id="touch" class="hidden">
+        <div class="tz tz-left steer-pad">
+          <button class="tbtn" data-ctl="left" data-steer aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8z"/></svg></button>
+          <button class="tbtn" data-ctl="right" data-steer aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8z"/></svg></button>
+        </div>
+        <div class="tz tz-right">
+          <button class="tbtn small" data-ctl="handbrake">DRIFT</button>
+          <button class="tbtn small nitro pw-only" data-ctl="nitro">NITRO</button>
+          <button class="tbtn brake" data-ctl="brake">BRAKE</button>
+          <button class="tbtn gas" data-ctl="gas">GAS</button>
+        </div>
+      </div>
+
+      <!-- PAUSE -->
+      <section id="pause" class="screen dim">
+        <div class="panel glass center-panel">
+          <h2><span class="sp-only">PAUSED</span><span class="mp-only">MENU</span></h2>
+          <p class="sub mp-only">Online races keep running while this menu is open.</p>
+          <button class="btn primary" data-action="resume">RESUME</button>
+          <button class="btn sp-only" data-action="restart">RESTART RACE</button>
+          <button class="btn" data-action="settings">SETTINGS</button>
+          <button class="btn ghost" data-action="menu"><span class="sp-only">MAIN MENU</span><span class="mp-only">LEAVE RACE</span></button>
+        </div>
+      </section>
+
+      <!-- RESULTS (offline and online) -->
+      <section id="finish" class="screen dim">
+        <div class="panel glass results-panel">
+          <div class="res-head">
+            <div>
+              <div class="flag"></div>
+              <h2 id="res-title">RACE RESULTS</h2>
+              <p class="sub" id="res-sub"></p>
+            </div>
+            <div class="res-place"><small id="res-place-label">Final position</small><b id="res-place">1st</b></div>
+          </div>
+          <div class="res-body">
+            <div class="res-col">
+              <h3>Standings</h3>
+              <ol class="res-table" id="res-list"></ol>
+            </div>
+            <div class="res-col">
+              <h3>Your race</h3>
+              <div class="res-time"><span>Completion time</span><b id="res-time">0:00.000</b></div>
+              <div class="stat-grid" id="res-stats"></div>
+              <h3>Rewards</h3>
+              <div class="rewards" id="res-rewards"></div>
+              <div class="ad-bonus hidden" id="res-bonus">
+                <button class="btn ad-btn" data-action="ad-double" id="res-double"><svg class="ad-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="#0b0f18"/></svg><span>WATCH AD · DOUBLE COINS <b id="res-double-n">+0</b></span></button>
+                <small>Optional. Plays a short video.</small>
+              </div>
+              <p class="ad-note hidden" id="res-adnote"></p>
+            </div>
+          </div>
+          <div id="fin-record" class="record">NEW RECORD!</div>
+          <p class="hint center" id="res-next"></p>
+          <div class="res-buttons">
+            <button class="btn primary" data-action="res-primary" id="res-primary">PLAY AGAIN</button>
+            <button class="btn" data-action="res-secondary" id="res-secondary">RETURN TO LOBBY</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- shown while an ad is requested or playing: the game is paused and input is blocked -->
+    <div id="ad-overlay" class="hidden" aria-live="polite"><div class="ad-box"><i class="spin"></i><span>Loading ad…</span></div></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

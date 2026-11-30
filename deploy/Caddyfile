@@ -1,0 +1,6 @@
+# VPS option: Caddy gets a Let's Encrypt certificate automatically and proxies
+# HTTPS + WSS to the Node server on :8080. Replace the domain with yours.
+race.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+}

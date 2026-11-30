@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=block" rel="stylesheet">
+</head>
+<body>
+<script>
+// Draws every icon / splash / store graphic on a canvas and POSTs them as PNG data URLs.
+//   art.html?jobs=<url-encoded JSON [{name, kind, w, h}]>&post=<collector url>&shot=<screenshot url>
+const q = new URLSearchParams(location.search);
+const jobs = JSON.parse(q.get('jobs'));
+const EMBLEM = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="0.55" stop-color="#ffb21a"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient></defs>
+  <path d="M32 3 58 16v18c0 14-11 23-26 27C17 57 6 48 6 34V16z" fill="#0d1322" stroke="url(#g)" stroke-width="3"/>
+  <path d="M18 22h28l-4 7h-8l-7 20h-8l7-20h-11z" fill="url(#g)"/>
+  <path d="M40 34h12l-2 4H38zM37 42h11l-2 4H35z" fill="#2bd6ff"/></svg>`;
+const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+function bg(g, w, h, round) {
+  const r = g.createRadialGradient(w / 2, h * 0.35, 0, w / 2, h / 2, Math.max(w, h) * 0.75);
+  r.addColorStop(0, '#1d2b4a'); r.addColorStop(0.55, '#0d1322'); r.addColorStop(1, '#06080d');
+  g.fillStyle = r;
+  if (round) { g.beginPath(); g.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2); g.fill(); } else g.fillRect(0, 0, w, h);
+}
+function emblem(g, img, cx, cy, size) {
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = size * 0.06; g.shadowOffsetY = size * 0.025;
+  g.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+  g.restore();
+}
+
+(async () => {
+  const img = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EMBLEM));
+  await document.fonts.load('80px "Russo One"').catch(() => {});
+  const shot = q.get('shot') ? await load(q.get('shot')).catch(() => null) : null;
+  const out = [];
+  for (const j of jobs) {
+    const c = document.createElement('canvas');
+    c.width = j.w; c.height = j.h;
+    const g = c.getContext('2d');
+    const S = Math.min(j.w, j.h);
+    if (j.kind === 'icon') { bg(g, j.w, j.h, false); emblem(g, img, j.w / 2, j.h / 2, S * 0.78); }
+    if (j.kind === 'round') { bg(g, j.w, j.h, true); emblem(g, img, j.w / 2, j.h / 2, S * 0.7); }
+    if (j.kind === 'foreground') emblem(g, img, j.w / 2, j.h / 2, S * 0.56); // adaptive-icon safe zone
+    if (j.kind === 'splash') { g.fillStyle = '#06080d'; g.fillRect(0, 0, j.w, j.h); emblem(g, img, j.w / 2, j.h / 2, S * 0.34); } // solid: compresses to a few KB
+    if (j.kind === 'feature' && shot) {
+      // cover-fit the gameplay screenshot, darken the left, logo + wordmark
+      const k = Math.max(j.w / shot.width, j.h / shot.height);
+      g.drawImage(shot, (j.w - shot.width * k) / 2, (j.h - shot.height * k) / 2, shot.width * k, shot.height * k);
+      const sh = g.createLinearGradient(0, 0, j.w, 0);
+      sh.addColorStop(0, 'rgba(6,8,13,0.92)'); sh.addColorStop(0.42, 'rgba(6,8,13,0.55)'); sh.addColorStop(0.7, 'rgba(6,8,13,0)');
+      g.fillStyle = sh; g.fillRect(0, 0, j.w, j.h);
+      const H = j.h;
+      emblem(g, img, j.w * 0.06 + H * 0.25, H / 2, H * 0.5);
+      const x = j.w * 0.06 + H * 0.56;
+      g.font = `italic ${Math.round(H * 0.17)}px "Russo One", sans-serif`;
+      g.fillStyle = '#fff';
+      g.fillText('TURBO', x, H * 0.43);
+      const gold = g.createLinearGradient(x, 0, x + H * 0.9, 0);
+      gold.addColorStop(0, '#ffe066'); gold.addColorStop(0.55, '#ffb21a'); gold.addColorStop(1, '#ff5a2a');
+      g.fillStyle = gold;
+      g.fillText('CIRCUIT', x, H * 0.6);
+      g.font = `${Math.round(H * 0.05)}px "Russo One", sans-serif`;
+      g.fillStyle = '#2bd6ff';
+      g.fillText('8-PLAYER ONLINE RACING', x + 4, H * 0.72);
+    }
+    out.push({ name: j.name, png: c.toDataURL('image/png') });
+  }
+  await fetch(q.get('post'), { method: 'POST', body: JSON.stringify(out), mode: 'no-cors' });
+  document.title = 'ART-DONE';
+})();
+</script>
+</body></html>

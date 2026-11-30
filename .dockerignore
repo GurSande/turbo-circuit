@@ -1,0 +1,11 @@
+node_modules
+dist
+server/dist
+.git
+*.log
+.env
+release
+dist-app
+mobile/android/app/build
+mobile/android/.gradle
+data

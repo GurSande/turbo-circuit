@@ -1,0 +1,22 @@
+{
+  "appId": "com.orbithop.turbocircuit",
+  "appName": "Turbo Circuit",
+  "webDir": "dist-app",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#06080d"
+  },
+  "ios": {
+    "backgroundColor": "#06080d",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#06080d",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

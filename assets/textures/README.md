@@ -1,0 +1,1 @@
+Phase 1 textures (asphalt, grass, kerbs, barriers, chevrons, windows, crowd, banners) are generated at load time on canvases in `src/textures.js`. Put licensed image textures here if you replace them later.

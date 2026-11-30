@@ -1,0 +1,17 @@
+# systemd unit for a VPS install (see DEPLOY.md, option C)
+[Unit]
+Description=Turbo Circuit multiplayer server
+After=network.target
+
+[Service]
+User=turbo
+WorkingDirectory=/opt/turbo-circuit
+EnvironmentFile=/opt/turbo-circuit/.env
+ExecStart=/usr/bin/node /opt/turbo-circuit/server.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

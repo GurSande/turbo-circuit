@@ -1,0 +1,24 @@
+# Render.com blueprint: one Docker web service with automatic HTTPS / WSS.
+# Render terminates TLS and supports WebSockets on web services.
+services:
+  - type: web
+    name: turbo-circuit
+    runtime: docker
+    plan: starter            # always-on; the free plan sleeps and drops races
+    healthCheckPath: /health
+    numInstances: 1          # rooms live in memory: keep ONE instance (see DEPLOY.md)
+    disk:                    # player profiles (coins, unlocks) must survive redeploys
+      name: turbo-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      # the service's own URL is added automatically (RENDER_EXTERNAL_URL). https://localhost and
+      # capacitor://localhost are the Android / iOS app (Capacitor) origins.
+      - key: CORS_ORIGIN
+        value: https://*.crazygames.com,https://crazygames.com,https://localhost,capacitor://localhost
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CG_GAME_ID          # from the CrazyGames Developer Portal
+        sync: false
+      - key: PUBLIC_LAPS
+        value: "3"

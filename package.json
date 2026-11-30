@@ -1,0 +1,48 @@
+{
+  "name": "water-racing-game",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Turbo Circuit - 3D arcade car racing game (Three.js + Vite) with an authoritative Socket.IO multiplayer server",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server:build": "node server/build.mjs",
+    "server:start": "node server/dist/server.mjs",
+    "server:dev": "npm run server:build && PUBLIC_LAPS=1 MM_WAIT_MS=6000 node server/dist/server.mjs",
+    "test:unit": "node server/dist/unit.mjs",
+    "test:gameplay": "node server/dist/gameplay.mjs",
+    "test:crash": "node server/dist/crash.mjs",
+    "test:capacity": "node server/dist/capacity.mjs",
+    "test:mp": "node server/dist/loadtest.mjs 12",
+    "test:matrix": "node server/dist/loadtest.mjs 8 --matrix",
+    "test:ads": "node server/dist/loadtest.mjs 8 --ads",
+    "test:prediction": "node server/dist/loadtest.mjs 8 --prediction",
+    "test": "npm run server:build && npm run test:unit && npm run test:gameplay && npm run test:crash",
+    "build:all": "npm run build && npm run server:build",
+    "start": "STATIC_DIR=dist node server/dist/server.mjs",
+    "build:app": "VITE_TARGET=app vite build"
+  },
+  "dependencies": {
+    "socket.io": "4.8.1",
+    "socket.io-client": "4.8.1",
+    "three": "0.170.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/screen-orientation": "8.0.2",
+    "@capacitor-community/admob": "8.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5",
+    "vite": "5.4.11",
+    "@capacitor/cli": "8.6.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/ios": "8.6.0"
+  }
+}

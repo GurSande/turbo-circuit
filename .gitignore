@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dist-app/
+server/dist/
+data/
+release/
+app-builds/
+*.log
+.env
+# Android build output and machine files
+android/build/
+android/app/build/
+android/.gradle/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/local.properties
+# signing secrets: never commit
+*.keystore
+*.jks
+android/keystore.properties
